@@ -4,7 +4,7 @@
   "name": "bhondacom",
   "image": "ghcr.io/adpharm/devcontainer-base:latest",
   // Bind mounts fail if the host path is missing, so make sure they exist on every machine
-  "initializeCommand": "mkdir -p \"$HOME/.claude-mods\" \"$HOME/.aws\" \"$HOME/.ssh\" && touch \"$HOME/.gitconfig\" && { docker pull -q ghcr.io/adpharm/devcontainer-base:latest > /dev/null || echo \"devbox: couldn't fetch the newest image (offline?), so this starts on the copy already here\"; }",
+  "initializeCommand": "mkdir -p \"$HOME/.claude-mods\" \"$HOME/.aws\" \"$HOME/.ssh\" && touch \"$HOME/.gitconfig\" && { docker pull -q ghcr.io/adpharm/devcontainer-base:latest > /dev/null || echo \"devbox: couldn't fetch the newest image (offline?), so this starts on the copy already here\"; } && { docker image ls --format '{{.ID}} {{.Tag}}' ghcr.io/adpharm/devcontainer-base | awk '$2 == \"<none>\" { print $1 }' | while read -r old; do docker image rm \"$old\" > /dev/null 2>&1 || true; done; }",
   "mounts": [
     // Literal repo suffix (not ${devcontainerId}) so image prunes/rebuilds can't orphan history,
     // while staying isolated from other repos' devcontainers
